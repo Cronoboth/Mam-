@@ -105,7 +105,7 @@ textarea{width:100%;font:inherit;font-size:1rem;border:1px solid var(--line);bor
 <div class="card">
 <div class="photo" id="photo"></div>
 <p class="msg" id="msg"></p>
-<div id="view" class="row"><button class="btn" id="edit" type="button" hidden>Editar foto y mensaje</button><button class="btn main" id="close" type="button">Cerrar</button></div>
+<div id="view" class="row"><button class="btn" id="edit" type="button">Editar foto y mensaje</button><button class="btn main" id="close" type="button">Cerrar</button></div>
 <div id="editor" class="hide">
 <input type="file" id="file" accept="image/*" class="btn" style="width:100%">
 <textarea id="txt" rows="3" maxlength="200"></textarea>
@@ -115,20 +115,20 @@ textarea{width:100%;font:inherit;font-size:1rem;border:1px solid var(--line);bor
 </div>
 
 <script>
-// Cada pétalo: su foto (carpeta fotos/) y su mensaje. Cambia el texto aquí
-// y reemplaza las fotos 1.jpg a 6.jpg por las tuyas.
+// Mensajes iniciales de cada pétalo. Puedes cambiar el texto aquí,
+// o tocar un pétalo y usar "Editar foto y mensaje" para subir tu foto.
 var PETALS=[
- {angle:-75,img:'fotos/1.jpg',msg:'Gracias por tu amor infinito.'},
- {angle:-45,img:'fotos/2.jpg',msg:'Tus abrazos son mi lugar seguro.'},
- {angle:-15,img:'fotos/3.jpg',msg:'Eres mi ejemplo de fortaleza.'},
- {angle:15,img:'fotos/4.jpg',msg:'Tu sonrisa ilumina todo.'},
- {angle:45,img:'fotos/5.jpg',msg:'Gracias por cuidarme siempre.'},
- {angle:75,img:'fotos/6.jpg',msg:'Te quiero con todo mi corazón.'}
+ {angle:-75,msg:'Gracias por tu amor infinito.'},
+ {angle:-45,msg:'Tus abrazos son mi lugar seguro.'},
+ {angle:-15,msg:'Eres mi ejemplo de fortaleza.'},
+ {angle:15,msg:'Tu sonrisa ilumina todo.'},
+ {angle:45,msg:'Gracias por cuidarme siempre.'},
+ {angle:75,msg:'Te quiero con todo mi corazón.'}
 ];
 var KEY='madres-anny-petalos',saved={};
 try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
-function data(i){return{msg:PETALS[i].msg,img:PETALS[i].img||''}}
+function data(i){var s=saved[i]||{};return{msg:s.msg||PETALS[i].msg,img:s.img||''}}
 
 var NS='http://www.w3.org/2000/svg',flower=document.getElementById('flower');
 var D='M0 0 C-50 -30,-48 -108,0 -148 C48 -108,50 -30,0 0Z';
@@ -151,11 +151,10 @@ flower.appendChild(heart);
 /* modal */
 var cur=0,pending='';
 var $=function(id){return document.getElementById(id)};
-function show(){var d=data(cur),ph=$('photo'),n=cur;
- ph.style.backgroundImage='none';ph.textContent='';$('msg').textContent=d.msg;
- var im=new Image();im.onload=function(){if(n===cur)ph.style.backgroundImage='url("'+d.img+'")'};
- im.onerror=function(){if(n===cur)ph.textContent='Falta la foto: '+d.img};
- im.src=d.img}
+function show(){var d=data(cur);var ph=$('photo');
+ if(d.img){ph.style.backgroundImage='url('+d.img+')';ph.textContent=''}
+ else{ph.style.backgroundImage='none';ph.textContent='Aquí va tu foto. Toca "Editar" para agregarla.'}
+ $('msg').textContent=d.msg}
 function openPetal(i){cur=i;pending='';show();$('view').classList.remove('hide');$('editor').classList.add('hide');$('modal').classList.add('on')}
 $('close').onclick=function(){$('modal').classList.remove('on')};
 $('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
@@ -197,4 +196,3 @@ play();
 </script>
 </body>
 </html>
-
